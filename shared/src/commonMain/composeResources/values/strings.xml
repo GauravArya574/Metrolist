@@ -3404,6 +3404,10 @@
     <string name="widget_play_item">Play %1$s</string>
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
     <string name="widget_turntable">Turntable</string>
+    <!-- Translators: Toggle label in Appearance settings to use a circular artwork shape on the Android turntable widget. -->
+    <string name="turntable_widget_circular_artwork">Circular turntable widget artwork</string>
+    <!-- Translators: Description beneath the circular turntable widget artwork toggle in Appearance settings. -->
+    <string name="turntable_widget_circular_artwork_description">Use a circular artwork shape instead of the scalloped shape</string>
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
     <string name="widget_recognizer_name">Music recognizer</string>
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->

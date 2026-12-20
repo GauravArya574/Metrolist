@@ -80,6 +80,18 @@ internal fun getRoundedCornerBitmap(bitmap: Bitmap): Bitmap {
     return output
 }
 
+internal fun getCircleBitmap(bitmap: Bitmap): Bitmap {
+    val size = minOf(bitmap.width, bitmap.height, MAX_WIDGET_ARTWORK_SIZE)
+    val output = createBitmap(size, size)
+    val radius = size / 2f
+    val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            shader = widgetArtworkShader(bitmap, size, size)
+        }
+    Canvas(output).drawCircle(radius, radius, radius, paint)
+    return output
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun getCookieBitmap(bitmap: Bitmap): Bitmap = getPolygonBitmap(bitmap, MaterialShapes.Cookie12Sided)
 
