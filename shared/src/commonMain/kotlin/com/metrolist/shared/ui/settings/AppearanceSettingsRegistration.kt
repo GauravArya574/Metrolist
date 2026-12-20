@@ -188,6 +188,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.multiline_song_titles_description),
                 checked = settings.multilineSongTitles,
             ) { settings.multilineSongTitles = it }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "turntableWidgetCircularArtwork",
+                    title = stringResource(Res.string.turntable_widget_circular_artwork),
+                    description = stringResource(Res.string.turntable_widget_circular_artwork_description),
+                    checked = settings.turntableWidgetCircularArtwork,
+                ) { settings.turntableWidgetCircularArtwork = it }
+            }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
             group("libraryGrid", stringResource(Res.string.library)) {

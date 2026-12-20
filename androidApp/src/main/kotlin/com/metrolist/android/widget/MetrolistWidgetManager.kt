@@ -29,6 +29,7 @@ import coil3.toBitmap
 import com.metrolist.android.R
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.ui.theme.extractThemeColor
+import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,11 +54,13 @@ class MetrolistWidgetManager(
     private var cachedArtworkUri: String? = null
     private var cachedAlbumArt: Bitmap? = null
     private var cachedCookie12Art: Bitmap? = null
+    private var cachedCircleArt: Bitmap? = null
     private var cachedCookie9Art: Bitmap? = null
     private var cachedPillArt: Bitmap? = null
     private var cachedWideCardArt: Bitmap? = null
     private var cachedArtworkSeed: Color? = null
     private val cookie12DefaultIcon by lazy { getCookieBitmap(appIconBitmap()) }
+    private val circleDefaultIcon by lazy { getCircleBitmap(appIconBitmap()) }
     private val cookie9DefaultIcon by lazy { getCookie9Bitmap(appIconBitmap()) }
 
     private val progressDemand = MutableStateFlow(false)
@@ -206,14 +209,14 @@ class MetrolistWidgetManager(
                 }
 
                 if (turntableWidgetIds.isNotEmpty()) {
-                    val cookieArt = getCachedCookie12Art(albumArt)
+                    val artwork = turntableArtwork(albumArt)
                     turntableWidgetIds.forEach { widgetId ->
                         safeUpdateAppWidget(
                             appWidgetManager,
                             widgetId,
                             createTurntableRemoteViewsForSize(
                                 appWidgetManager.getAppWidgetOptions(widgetId),
-                                cookieArt,
+                                artwork,
                                 controls,
                                 isLiked,
                                 schemes,
@@ -315,7 +318,7 @@ class MetrolistWidgetManager(
         val appWidgetManager = getAppWidgetManager() ?: return
         val albumArt = getCachedAlbumArt(state.artworkUri)
         val schemes = resolveSchemesForArtwork(albumArt)
-        val artwork = getCachedCookie12Art(albumArt)
+        val artwork = turntableArtwork(albumArt)
         appWidgetIds.forEach { widgetId ->
             safeUpdateAppWidget(
                 appWidgetManager,
@@ -840,13 +843,12 @@ class MetrolistWidgetManager(
 
     private fun createTurntableRemoteViewsForSize(
         options: Bundle,
-        cookieAlbumArt: Bitmap?,
+        artwork: Bitmap,
         controls: WidgetControls,
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
-    ): RemoteViews {
-        val artwork = cookieAlbumArt ?: cookie12DefaultIcon
-        return remoteViewsForSizes(options) { width, height ->
+    ): RemoteViews =
+        remoteViewsForSizes(options) { width, height ->
             createTurntableRemoteViews(artwork, controls, isLiked, schemes).apply {
                 val (horizontal, vertical) = turntableWidgetPadding(width, height)
                 val density = context.resources.displayMetrics.density
@@ -855,16 +857,15 @@ class MetrolistWidgetManager(
                 setViewPadding(android.R.id.background, horizontalPx, verticalPx, horizontalPx, verticalPx)
             }
         }.create()
-    }
 
     private fun createTurntableRemoteViews(
-        cookieAlbumArt: Bitmap?,
+        artwork: Bitmap,
         controls: WidgetControls,
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_turntable)
-        views.setImageViewBitmap(R.id.widget_turntable_album_art, cookieAlbumArt ?: cookie12DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_turntable_album_art, artwork)
         views.setImageViewBitmap(R.id.widget_turntable_play_bg, cookie12MaskBitmap())
         if (isLiked) {
             views.setImageViewBitmap(R.id.widget_turntable_like_bg, cookie9MaskBitmap())
@@ -934,12 +935,23 @@ class MetrolistWidgetManager(
         cachedArtworkUri = artworkUri
         cachedAlbumArt = albumArt
         cachedCookie12Art = null
+        cachedCircleArt = null
         cachedCookie9Art = null
         cachedPillArt = null
         cachedWideCardArt = null
         cachedArtworkSeed = null
         return albumArt
     }
+
+    private fun turntableArtwork(albumArt: Bitmap?): Bitmap =
+        if (Settings.shared.turntableWidgetCircularArtwork) {
+            getCachedCircleArt(albumArt) ?: circleDefaultIcon
+        } else {
+            getCachedCookie12Art(albumArt) ?: cookie12DefaultIcon
+        }
+
+    private fun getCachedCircleArt(albumArt: Bitmap?): Bitmap? =
+        cachedCircleArt ?: albumArt?.let(::getCircleBitmap)?.also { cachedCircleArt = it }
 
     private fun getCachedCookie12Art(albumArt: Bitmap?): Bitmap? =
         cachedCookie12Art ?: albumArt?.let(::getCookieBitmap)?.also { cachedCookie12Art = it }

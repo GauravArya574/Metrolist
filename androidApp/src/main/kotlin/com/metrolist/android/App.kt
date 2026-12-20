@@ -250,7 +250,7 @@ class App :
         if (widgetThemeObservationStarted) return
         widgetThemeObservationStarted = true
         get<CoroutineScope>().launch {
-            snapshotFlow { WidgetThemeConfig.fromSettings() }
+            snapshotFlow { WidgetThemeConfig.fromSettings() to Settings.shared.turntableWidgetCircularArtwork }
                 .distinctUntilChanged()
                 .collectLatest {
                     refreshInstalledWidgetsTheme()
