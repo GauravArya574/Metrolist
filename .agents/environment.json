@@ -1,0 +1,3 @@
+{
+  "install": "sed -i '/case \\$- in/,/esac/d' \"$HOME/.bashrc\" 2>/dev/null || true; [ -s \"$HOME/.sdkman/bin/sdkman-init.sh\" ] && { set +u; . \"$HOME/.sdkman/bin/sdkman-init.sh\"; set -u; }; ./scripts/deps.sh; [ -f /etc/ssl/certs/java/cacerts ] && [ -d \"$HOME/.sdkman/candidates/java/current/lib/security\" ] && ln -sfn /etc/ssl/certs/java/cacerts \"$HOME/.sdkman/candidates/java/current/lib/security/cacerts\" || true; [ -n \"${ANDROID_HOME:-}\" ] && { [ -f local.properties ] && grep -q '^sdk\\.dir=' local.properties || printf '\\nsdk.dir=%s\\n' \"$ANDROID_HOME\" >> local.properties; }; git submodule update --init --recursive; ./scripts/setup-hooks.sh"
+}
