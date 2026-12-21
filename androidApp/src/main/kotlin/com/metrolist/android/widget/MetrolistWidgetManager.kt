@@ -84,6 +84,9 @@ class MetrolistWidgetManager(
             currentPosition = 0,
         )
 
+    private suspend fun publishWidgets(block: suspend () -> Unit) = updateMutex.withLock { withContext(Dispatchers.IO) { block() } }
+
+    @Synchronized
     internal fun refreshProgressDemand() {
         val manager = getAppWidgetManager() ?: return
         val music = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
@@ -104,9 +107,10 @@ class MetrolistWidgetManager(
         playbackInstanceId: Long,
         duration: Long,
         position: Long,
-    ) = updateMutex.withLock {
-        if (publishedPlayback != (songId to playbackInstanceId)) return@withLock
-        val manager = getAppWidgetManager() ?: return@withLock
+    ) = publishWidgets {
+        if (publishedPlayback != (songId to playbackInstanceId)) return@publishWidgets
+        if (!isWidgetScreenInteractive(context)) return@publishWidgets
+        val manager = getAppWidgetManager() ?: return@publishWidgets
         val ids = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
         progressBuckets.keys.retainAll(ids.toSet())
         musicWidgetViews.keys.retainAll(ids.toSet())
@@ -137,7 +141,7 @@ class MetrolistWidgetManager(
         controls: WidgetControls = WidgetControls(),
         songId: String? = null,
         playbackInstanceId: Long = 0,
-    ) = updateMutex.withLock {
+    ) = publishWidgets {
         publishedPlayback = null
         lastWidgetState = WidgetState(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition)
         lastControls = controls
@@ -228,7 +232,7 @@ class MetrolistWidgetManager(
         }
 
     internal suspend fun refreshWidgetsTheme() {
-        updateMutex.withLock {
+        publishWidgets {
             if (MusicService.isRunning) {
                 renderPlaybackWidgets()
                 playlistWidgetManager.refreshWidgetsFromLastState()
