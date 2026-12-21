@@ -188,7 +188,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.multiline_song_titles_description),
                 checked = settings.multilineSongTitles,
             ) { settings.multilineSongTitles = it }
-            if (host.platform == SettingsPlatform.ANDROID) {
+            if (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.IOS) {
                 switch(
                     id = "turntableWidgetCircularArtwork",
                     title = stringResource(Res.string.turntable_widget_circular_artwork),

@@ -206,6 +206,7 @@ struct NowPlayingSnapshot: Decodable {
     let isLiked: Bool?
     let artwork: String?
     let palette: WidgetPalette?
+    let turntableCircularArtwork: Bool?
 
     static func load() -> NowPlayingSnapshot? {
         WidgetStore.decode(NowPlayingSnapshot.self, forKey: "MetrolistWidgetSnapshot")
