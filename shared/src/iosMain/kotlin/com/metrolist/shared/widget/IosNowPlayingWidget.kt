@@ -52,6 +52,7 @@ private data class WidgetSnapshot(
     val isLiked: Boolean,
     val artwork: String?,
     val palette: WidgetPalette,
+    val turntableCircularArtwork: Boolean = false,
 )
 
 private data class WidgetArtwork(
@@ -155,8 +156,9 @@ object IosNowPlayingWidget {
                         ) { presentation, _, _, _, _ -> presentation },
                         artworkWithPalette,
                         SongLikeState.likedSongIdsForDisplay,
-                    ) { presentation, (art, palette), likedIds ->
-                        presentation.toSnapshot(controller, art, palette, likedIds)
+                        snapshotFlow { Settings.shared.turntableWidgetCircularArtwork }.distinctUntilChanged(),
+                    ) { presentation, (art, palette), likedIds, circularArtwork ->
+                        presentation.toSnapshot(controller, art, palette, likedIds, circularArtwork)
                     }.collect { snapshot ->
                         if (written?.let(snapshot::matches) != true) {
                             IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(snapshot))
@@ -200,6 +202,7 @@ private fun PlaybackUiState.toSnapshot(
     artwork: WidgetArtwork,
     palette: WidgetPalette,
     likedIds: Set<String>,
+    circularArtwork: Boolean,
 ): WidgetSnapshot {
     val song = currentSong?.let { SongMetadataState.apply(it) }
     return WidgetSnapshot(
@@ -219,5 +222,6 @@ private fun PlaybackUiState.toSnapshot(
         // Artwork still loading belongs to the previous song.
         artwork = artwork.file?.takeIf { song != null && artwork.url == song.thumbnail },
         palette = palette,
+        turntableCircularArtwork = circularArtwork,
     )
 }

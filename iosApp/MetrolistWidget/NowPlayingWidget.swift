@@ -371,7 +371,11 @@ private struct TurntableWidgetView: View {
             ZStack {
                 ArtworkView(name: snapshot?.artwork, theme: theme)
                     .frame(width: side * 0.92, height: side * 0.92)
-                    .clipShape(CookieShape(lobes: 12))
+                    .clipShape(
+                        snapshot?.turntableCircularArtwork == true
+                            ? AnyShape(Circle())
+                            : AnyShape(CookieShape(lobes: 12))
+                    )
                 HStack(spacing: 0) {
                     PlaybackButton(.previous, snapshot, entry.labels, foreground: theme.onSurface)
                     PlaybackButton(.next, snapshot, entry.labels, foreground: theme.onSurface)
